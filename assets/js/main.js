@@ -172,19 +172,41 @@
   const galleryEmpty = document.getElementById("gallery-empty");
   const galleryMore = document.getElementById("gallery-more");
   const filterButtons = document.querySelectorAll(".filter-btn");
+  const albumHeader = document.getElementById("album-header");
+  const albumTitle = document.getElementById("album-title");
+  const albumBack = document.getElementById("album-back");
+  const albumCovers = {
+    casamento: { src: "https://res.cloudinary.com/f5ztoifv/image/upload/f_auto,q_auto,c_fill,g_auto,w_900,h_1125/pg8ygobqeackgfqfq5ya.jpg", alt: "Casal de noivos de mãos dadas em jardim" },
+    "pre-wedding": { src: "https://res.cloudinary.com/f5ztoifv/image/upload/f_auto,q_auto,c_fill,g_auto,w_900,h_1125/z6ck0dwrk85poooxkn6f.jpg", alt: "Casal se beijando em ensaio ao ar livre com as crianças" },
+    "making-of": { src: "https://res.cloudinary.com/f5ztoifv/image/upload/f_auto,q_auto,c_fill,g_auto,w_900,h_1125/ejbdcmcglo4imou0f5zo.jpg", alt: "Mãos segurando a caixinha com as alianças" },
+    eventos: { src: "https://res.cloudinary.com/f5ztoifv/image/upload/f_auto,q_auto,c_fill,g_auto,w_900,h_1125/l1ioyxf6o1zsutiuvhgo.jpg", alt: "Evento religioso registrado pela Adonai Fotocine" }
+  };
 
   // Estado da galeria: lista completa, filtro ativo e quantas fotos do
   // filtro atual já estão na tela.
   let galleryData = [];
-  let currentFilter = "todos";
+  let currentFilter = null;
   let visibleCount = PAGE_SIZE;
 
   // Fotos do filtro atual — também é a lista que o lightbox percorre,
   // então as setas nunca saltam para uma foto de outra categoria.
   function filteredItems() {
-    return currentFilter === "todos"
-      ? galleryData
-      : galleryData.filter((item) => item.category === currentFilter);
+    return currentFilter ? galleryData.filter((item) => item.category === currentFilter) : [];
+  }
+  function syncFilterButtons() {
+    filterButtons.forEach((btn) => {
+      const isCurrent = btn.dataset.filter === (currentFilter || "todos");
+      btn.classList.toggle("is-active", isCurrent);
+      btn.setAttribute("aria-pressed", String(isCurrent));
+    });
+  }
+  function openAlbum(category, focusGallery) {
+    currentFilter = category; visibleCount = PAGE_SIZE; renderGallery();
+    if (focusGallery) { const first = gallery.querySelector(".gallery-item"); if (first) first.focus(); }
+  }
+  function showAlbums(focusGallery) {
+    currentFilter = null; visibleCount = PAGE_SIZE; renderGallery();
+    if (focusGallery) { const first = gallery.querySelector(".album-card"); if (first) first.focus(); }
   }
 
   // Estado de carregamento: blocos cinza no lugar das fotos, para a tela
@@ -195,33 +217,43 @@
   }
 
   function renderGallery() {
+    gallery.setAttribute("aria-busy", "false");
+    syncFilterButtons();
+    if (!currentFilter) {
+      albumHeader.hidden = true;
+      gallery.className = "grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4";
+      const categories = Object.keys(categoryLabels).filter((category) => galleryData.some((item) => item.category === category));
+      gallery.innerHTML = categories.map((category) => {
+        const items = galleryData.filter((item) => item.category === category);
+        const cover = albumCovers[category] || { src: items[0].thumbUrl, alt: items[0].alt };
+        const label = category === "casamento" ? "Casamentos" : categoryLabel(category);
+        return `<button type="button" class="album-card" data-category="${escapeHtml(category)}" aria-label="Abrir álbum ${escapeHtml(label)}, ${items.length} fotos"><img src="${escapeHtml(cover.src)}" alt="${escapeHtml(cover.alt)}" loading="lazy" decoding="async" width="900" height="1125"><span class="album-overlay"><span class="album-name">${escapeHtml(label)}</span><span class="album-count">${items.length} ${items.length === 1 ? "foto" : "fotos"}</span><span class="album-open">Ver fotos →</span></span></button>`;
+      }).join("");
+      gallery.querySelectorAll(".album-card").forEach((btn) => {
+        btn.addEventListener("click", () => openAlbum(btn.dataset.category, true));
+        btn.querySelector("img").addEventListener("error", () => btn.classList.add("is-hidden"));
+      });
+      galleryEmpty.hidden = categories.length > 0;
+      galleryMore.hidden = true;
+      galleryStatus.textContent = categories.length ? `Mostrando ${categories.length} álbuns.` : "";
+      return;
+    }
     const items = filteredItems();
     const visible = items.slice(0, visibleCount);
-
-    gallery.setAttribute("aria-busy", "false");
-    gallery.innerHTML = visible
-      .map((item, index) => {
-        const alt = escapeHtml(item.alt);
-        return `
-      <button type="button" class="gallery-item" data-index="${index}" aria-label="Ampliar foto: ${alt}">
-        <img src="${escapeHtml(item.thumbUrl)}" alt="${alt}" loading="lazy" decoding="async" width="700" height="700">
-        <span class="gallery-overlay"><span>${escapeHtml(categoryLabel(item.category))}</span></span>
-      </button>`;
-      })
-      .join("");
-
+    albumHeader.hidden = false;
+    albumTitle.textContent = currentFilter === "casamento" ? "Casamentos" : categoryLabel(currentFilter);
+    gallery.className = "grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4";
+    gallery.innerHTML = visible.map((item, index) => {
+      const alt = escapeHtml(item.alt);
+      return `<button type="button" class="gallery-item" data-index="${index}" aria-label="Ampliar foto: ${alt}"><img src="${escapeHtml(item.thumbUrl)}" alt="${alt}" loading="lazy" decoding="async" width="700" height="700"><span class="gallery-overlay"><span>${escapeHtml(categoryLabel(item.category))}</span></span></button>`;
+    }).join("");
     gallery.querySelectorAll(".gallery-item").forEach((btn) => {
       btn.addEventListener("click", () => openLightbox(parseInt(btn.dataset.index, 10), btn));
-      // Foto que não carregou (removida do Cloudinary, rede ruim): some
-      // da grade em vez de deixar um ícone de imagem quebrada.
       btn.querySelector("img").addEventListener("error", () => btn.classList.add("is-hidden"));
     });
-
     galleryEmpty.hidden = items.length > 0;
     galleryMore.hidden = items.length <= visibleCount;
-    galleryStatus.textContent = items.length
-      ? `Mostrando ${visible.length} de ${items.length} fotos.`
-      : "";
+    galleryStatus.textContent = items.length ? `Mostrando ${visible.length} de ${items.length} fotos.` : "";
   }
 
   galleryMore.addEventListener("click", () => {
@@ -236,16 +268,11 @@
 
   filterButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      filterButtons.forEach((b) => {
-        const isCurrent = b === btn;
-        b.classList.toggle("is-active", isCurrent);
-        b.setAttribute("aria-pressed", String(isCurrent));
-      });
-      currentFilter = btn.dataset.filter;
-      visibleCount = PAGE_SIZE;
-      renderGallery();
+      if (btn.dataset.filter === "todos") showAlbums(false);
+      else openAlbum(btn.dataset.filter, false);
     });
   });
+  albumBack.addEventListener("click", () => showAlbums(true));
 
   // Busca os eventos publicados pelo fotógrafo (via /admin/) no nosso
   // próprio endpoint (api/gallery.js). As fotos em si continuam hospedadas

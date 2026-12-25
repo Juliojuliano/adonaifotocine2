@@ -60,7 +60,7 @@ Os dados de contato reais já estão preenchidos. Se algum mudar, atualize em to
 - Região de atendimento e horário de funcionamento (seção "Contato").
 - Os mesmos dados aparecem no bloco de dados estruturados (`<script type="application/ld+json">` no `<head>`), que o Google usa nos resultados de busca — mantenha-o em sincronia.
 
-Textos que precisam de revisão do dono do negócio antes de divulgar: as respostas da seção "Dúvidas Frequentes" (foram escritas de forma genérica) e o selo "12+ anos" da seção "Sobre".
+Textos que precisam de revisão do dono do negócio antes de divulgar: as respostas da seção "Dúvidas Frequentes" (foram escritas de forma genérica) e .
 
 ### 2. Imagens
 
@@ -137,3 +137,10 @@ O deploy é automático: a cada push na **Production Branch** (`main`) do reposi
 - UX: Dúvidas e Pacotes no menu superior com scroll-spy, serviços do rodapé clicáveis e completos (inclui Álbuns & Produtos), lightbox acima do cabeçalho e ícone de alianças no cartão Pré-Wedding.
 
 Pendências que dependem do cliente: preços reais dos pacotes, vídeo/showreel real (`SHOWREEL_YOUTUBE_ID`), nome/foto oficial da equipe no Sobre, domínio próprio e e-mail profissional.
+
+
+## Atualização — álbuns do portfólio e capas
+
+- O selo de tempo de experiência foi removido do site; o Sobre agora usa “Foto + filme — histórias contadas com sensibilidade”.
+- O portfólio abre em álbuns por categoria (Casamentos, Pré-Wedding, Making Of e Eventos), cada um com foto de capa, nome e quantidade de fotos. Ao clicar na capa, o cliente vê as fotos daquela categoria, pode voltar aos álbuns e ampliar qualquer foto no lightbox navegando dentro da categoria.
+- As capas otimizadas são servidas pelo Cloudinary (WebP/AVIF via `f_auto`) e vieram das fotos reais já publicadas na galeria Cloudinary da Adonai. O perfil público @adonaifotocine não expôs posts/curtidas sem login na verificação de 25/12/2026, então nenhuma métrica de engajamento foi inventada; a escolha foi visual/temática. Quando o cliente enviar os links dos posts de maior engajamento, as capas podem ser trocadas pelos arquivos originais.

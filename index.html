@@ -176,8 +176,8 @@
         <div class="relative">
           <img src="https://res.cloudinary.com/f5ztoifv/image/upload/f_auto,q_auto,c_fill,g_auto,w_900,h_1125/b03y9itjn81qvu8okjlg.jpg" srcset="https://res.cloudinary.com/f5ztoifv/image/upload/f_auto,q_auto,c_fill,g_auto,w_600,h_750/b03y9itjn81qvu8okjlg.jpg 600w, https://res.cloudinary.com/f5ztoifv/image/upload/f_auto,q_auto,c_fill,g_auto,w_900,h_1125/b03y9itjn81qvu8okjlg.jpg 900w" sizes="(min-width: 768px) 50vw, 100vw" alt="Noivos sorrindo para a câmera, a noiva segurando buquê de rosas vermelhas" class="rounded-2xl shadow-xl w-full object-cover aspect-[4/5]" loading="lazy" width="900" height="1100">
           <div class="hidden sm:flex absolute -bottom-8 -right-6 bg-brand-dark text-white rounded-2xl px-7 py-5 shadow-xl items-center gap-4">
-            <span class="font-serif text-4xl text-brand-gold font-semibold">12+</span>
-            <span class="text-sm leading-tight max-w-[8rem]">anos contando histórias de amor</span>
+            <span class="font-serif text-3xl text-brand-gold font-semibold">Foto + filme</span>
+            <span class="text-sm leading-tight max-w-[9rem]">histórias contadas com sensibilidade</span>
           </div>
         </div>
       </div>
@@ -306,11 +306,11 @@
       <div class="text-center max-w-2xl mx-auto mb-12 reveal">
         <p class="uppercase tracking-[0.25em] text-brand-goldtext text-xs md:text-sm font-semibold mb-4">Nosso trabalho</p>
         <h2 class="font-serif text-3xl md:text-4xl font-semibold mb-4">Portfólio</h2>
-        <p class="text-brand-ink/70">Uma pequena amostra das histórias que já tivemos o privilégio de registrar.</p>
+        <p class="text-brand-ink/70">Escolha um álbum para ver as fotos de cada tipo de história que já tivemos o privilégio de registrar.</p>
       </div>
 
       <div class="flex flex-wrap justify-center gap-3 mb-10 reveal" id="portfolio-filters" role="group" aria-label="Filtrar portfólio por categoria">
-        <button type="button" class="filter-btn is-active" data-filter="todos" aria-pressed="true">Todos</button>
+        <button type="button" class="filter-btn is-active" data-filter="todos" aria-pressed="true">Álbuns</button>
         <button type="button" class="filter-btn" data-filter="casamento" aria-pressed="false">Casamentos</button>
         <button type="button" class="filter-btn" data-filter="pre-wedding" aria-pressed="false">Pré-Wedding</button>
         <button type="button" class="filter-btn" data-filter="making-of" aria-pressed="false">Making Of</button>
@@ -320,7 +320,12 @@
       <!-- Anúncio só para leitores de tela (ex.: "Mostrando 12 de 30 fotos") -->
       <p id="gallery-status" class="sr-only" role="status" aria-live="polite"></p>
 
-      <div id="gallery" class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4" aria-busy="true">
+      <div id="album-header" class="flex flex-wrap items-center justify-between gap-4 mb-8" hidden>
+        <h3 id="album-title" class="font-serif text-2xl md:text-3xl font-semibold"></h3>
+        <button type="button" id="album-back" class="filter-btn">← Voltar aos álbuns</button>
+      </div>
+
+      <div id="gallery" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4" aria-busy="true">
         <!-- Itens injetados por assets/js/main.js -->
       </div>
 
