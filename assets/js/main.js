@@ -122,7 +122,7 @@
 
   const categoryLabels = {
     casamento: "Casamento",
-    "pre-wedding": "Pré-Wedding",
+    "pre-wedding": "Ensaios",
     "making-of": "Making Of",
     eventos: "Eventos"
   };
@@ -134,12 +134,12 @@
     const name = String(eventName || "").toLowerCase();
     // Eventos religiosos/congressos não são making of de casamento.
     if (/religios|congresso|igreja|culto/.test(name)) return "eventos";
-    // Ensaios publicados como making of completam o Pré-Wedding.
+    // Ensaios publicados como making of entram no álbum Ensaios.
     if (/ensaio/.test(name) && (category === "making-of" || category === "video")) return "pre-wedding";
     return category === "video" ? "making-of" : category;
   }
 
-  // Curadoria da vitrine: casamento e pré-wedding abrem a grade;
+  // Curadoria da vitrine: casamento e ensaios abrem a grade;
   // making of e eventos vêm depois, sem apagar nenhuma foto publicada.
   const categoryPriority = { casamento: 0, "pre-wedding": 1, "making-of": 2, eventos: 3 };
   function curateGallery(items) {

@@ -25,8 +25,9 @@ window.SITE_CONFIG = {
   CLOUDINARY_UPLOAD_PRESET: "obwhhzbn",
 
   // Senha do painel do fotógrafo (admin/), em SHA-256 — nunca coloque a
-  // senha em texto puro aqui. Senha padrão de fábrica: "adonai2026"
-  // (TROQUE antes de divulgar o link do painel).
+  // senha em texto puro aqui nem em comentário. Ao trocar a senha,
+  // atualize este hash E a variável ADMIN_PASSWORD_SHA256 na Vercel
+  // com o mesmo valor, senão o painel entra mas não publica.
   // Para gerar o hash de uma senha nova, abra o console do navegador
   // em qualquer página do site e rode:
   //   crypto.subtle.digest("SHA-256", new TextEncoder().encode("sua-senha-nova"))

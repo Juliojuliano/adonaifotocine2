@@ -130,7 +130,7 @@ O deploy é automático: a cada push na **Production Branch** (`main`) do reposi
 ## Atualização de 25/12/2026 — capricho, curadoria e segurança
 
 - Hero, Sobre e Open Graph/Twitter trocados de placeholders do Picsum para fotos reais de casamento da galeria publicada no Cloudinary, com preload/`fetchpriority`, `srcset` responsivo e textos alternativos fiéis às imagens.
-- Portfólio com curadoria de apresentação: casamentos e pré-wedding abrem a grade, ensaios completam o Pré-Wedding e eventos religiosos/congressos saem do Making Of para o filtro **Eventos** — sem apagar nenhuma foto publicada pelo painel. Fallback também usa fotos reais.
+- Portfólio com curadoria de apresentação: casamentos e ensaios abrem a grade, com o álbum Ensaios (chave interna antiga `pre-wedding` mantida para não quebrar fotos já publicadas) e eventos religiosos/congressos saem do Making Of para o filtro **Eventos** — sem apagar nenhuma foto publicada pelo painel. Fallback também usa fotos reais.
 - Nova seção **Pacotes sob medida** (Essencial, Completo e Premium) sem valores inventados — preços reais dependem do cliente e ficam sob consulta. Seção de filme/showreel continua pronta e oculta até `SHOWREEL_YOUTUBE_ID` ser preenchido.
 - Nova página **Política de Segurança e Privacidade** (`privacidade.html`), adequada à LGPD para o formulário que abre o WhatsApp sem enviar dados a servidor, com link no rodapé e junto ao formulário; incluída no `sitemap.xml`.
 - Segurança: link do painel removido do rodapé público, aviso da tela do admin reescrito sem expor fraqueza, cabeçalhos reforçados no `vercel.json` (HSTS, COOP, X-Frame-Options, CSP sem Picsum, `no-store`/`noindex` em `/admin/` e `/api/`) e `api/gallery.js` com validação de categoria/data/fotos, limites de tamanho/quantidade, comparação de senha em tempo constante e erros genéricos. A arquitetura de senha combinada foi mantida, conforme decisão do dono.
@@ -142,7 +142,7 @@ Pendências que dependem do cliente: preços reais dos pacotes, vídeo/showreel 
 ## Atualização — álbuns do portfólio e capas
 
 - O selo de tempo de experiência foi removido do site; o Sobre agora usa “Foto + filme — histórias contadas com sensibilidade”.
-- O portfólio abre em álbuns por categoria (Casamentos, Pré-Wedding, Making Of e Eventos), cada um com foto de capa, nome e quantidade de fotos. Ao clicar na capa, o cliente vê as fotos daquela categoria, pode voltar aos álbuns e ampliar qualquer foto no lightbox navegando dentro da categoria.
+- O portfólio abre em álbuns por categoria (Casamentos, Ensaios, Making Of e Eventos), cada um com foto de capa, nome e quantidade de fotos. Ao clicar na capa, o cliente vê as fotos daquela categoria, pode voltar aos álbuns e ampliar qualquer foto no lightbox navegando dentro da categoria.
 - As capas otimizadas são servidas pelo Cloudinary (WebP/AVIF via `f_auto`) e vieram das fotos reais já publicadas na galeria Cloudinary da Adonai. O perfil público @adonaifotocine não expôs posts/curtidas sem login na verificação de 25/12/2026, então nenhuma métrica de engajamento foi inventada; a escolha foi visual/temática. Quando o cliente enviar os links dos posts de maior engajamento, as capas podem ser trocadas pelos arquivos originais.
 
 ## Ajuste de enquadramento das miniaturas

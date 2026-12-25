@@ -1,8 +1,10 @@
 (function () {
   "use strict";
 
-  const CONFIG = window.SITE_CONFIG;
+  const CONFIG = window.SITE_CONFIG || {};
   const isCloudinaryConfigured =
+    typeof CONFIG.CLOUDINARY_CLOUD_NAME === "string" &&
+    typeof CONFIG.CLOUDINARY_UPLOAD_PRESET === "string" &&
     !CONFIG.CLOUDINARY_CLOUD_NAME.includes("SEU_CLOUD_NAME") &&
     !CONFIG.CLOUDINARY_UPLOAD_PRESET.includes("SEU_UPLOAD_PRESET");
 
@@ -17,6 +19,7 @@
   const gateForm = document.getElementById("gate-form");
   const gatePassword = document.getElementById("gate-password");
   const gateError = document.getElementById("gate-error");
+  const gateSubmit = document.getElementById("gate-submit");
   const panel = document.getElementById("panel");
   const logoutBtn = document.getElementById("logout-btn");
   const uploadForm = document.getElementById("upload-form");
@@ -40,11 +43,42 @@
 
   /* ===================== Hash utilitário ===================== */
   async function sha256Hex(text) {
+    if (typeof crypto === "undefined" || !crypto.subtle || typeof crypto.subtle.digest !== "function") {
+      throw new Error("crypto-unavailable");
+    }
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     return Array.from(new Uint8Array(buf))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
   }
+
+  /* sessionStorage pode estar bloqueado (cookies/storage negados,
+     navegação privada restrita). Sem esta proteção, o acesso direto
+     derrubava o script inteiro antes de registrar o formulário e a
+     tela ficava "parada", sem mensagem nenhuma. */
+  const session = {
+    get() {
+      try {
+        return sessionStorage.getItem(SESSION_KEY);
+      } catch (err) {
+        return null;
+      }
+    },
+    set() {
+      try {
+        sessionStorage.setItem(SESSION_KEY, "1");
+      } catch (err) {
+        /* segue sem lembrar o acesso nesta aba */
+      }
+    },
+    clear() {
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch (err) {
+        /* nada a limpar */
+      }
+    }
+  };
 
   /* ===================== Portão de senha ===================== */
   function showPanel() {
@@ -60,26 +94,56 @@
     gatePassword.focus();
   }
 
-  if (sessionStorage.getItem(SESSION_KEY) === "1") {
+  if (session.get() === "1") {
     showPanel();
   }
 
   gateForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     gateError.textContent = "";
-    const typed = gatePassword.value;
-    const hash = await sha256Hex(typed);
+    // Espaço no começo/fim costuma vir de copiar e colar; a senha
+    // combinada não usa espaço nas pontas.
+    const typed = gatePassword.value.trim();
 
-    if (hash === CONFIG.ADMIN_PASSWORD_SHA256) {
-      sessionStorage.setItem(SESSION_KEY, "1");
-      showPanel();
-    } else {
-      gateError.textContent = "Senha incorreta.";
+    if (!typed) {
+      gateError.textContent = "Digite a senha do painel.";
+      gatePassword.focus();
+      return;
+    }
+
+    if (gateSubmit) {
+      gateSubmit.disabled = true;
+      gateSubmit.textContent = "Verificando...";
+    }
+
+    try {
+      const hash = await sha256Hex(typed);
+
+      if (hash === CONFIG.ADMIN_PASSWORD_SHA256) {
+        session.set();
+        showPanel();
+      } else {
+        gateError.textContent =
+          "Senha incorreta. Confira maiúsculas/minúsculas e tente de novo.";
+        gatePassword.select();
+      }
+    } catch (err) {
+      // Sem isto, qualquer falha aqui deixava a tela parada, sem
+      // mensagem e sem entrar — era o sintoma relatado.
+      gateError.textContent =
+        "Não foi possível verificar a senha neste navegador. " +
+        "Abra o painel pelo endereço https://adonaifotocine2.vercel.app/admin/ " +
+        "em um navegador atualizado, sem aba anônima, e tente de novo.";
+    } finally {
+      if (gateSubmit) {
+        gateSubmit.disabled = false;
+        gateSubmit.textContent = "Entrar";
+      }
     }
   });
 
   logoutBtn.addEventListener("click", () => {
-    sessionStorage.removeItem(SESSION_KEY);
+    session.clear();
     showGate();
   });
 
@@ -146,7 +210,7 @@
 
   const categoryLabels = {
     casamento: "Casamento",
-    "pre-wedding": "Pré-Wedding",
+    "pre-wedding": "Ensaios",
     "making-of": "Making Of",
     eventos: "Eventos",
     video: "Making Of" // categoria antiga, unida a "Making Of"

@@ -34,7 +34,7 @@
         <h1 class="font-serif text-2xl font-semibold mb-2">Acesso ao painel</h1>
         <p class="text-brand-ink/60 text-sm mb-6">Digite a sua senha para postar as fotos de um evento.</p>
 
-        <form id="gate-form" class="text-left" novalidate>
+        <form id="gate-form" class="text-left" method="post" novalidate>
           <label for="gate-password" class="sr-only">Senha</label>
           <input
             type="password"
@@ -45,8 +45,8 @@
             class="w-full rounded-lg border border-black/10 px-4 py-3 mb-3 focus:outline-none focus:ring-2 focus:ring-brand-gold"
             required
           />
-          <p id="gate-error" class="text-sm text-red-600 mb-3 min-h-[1.25rem]"></p>
-          <button type="submit" class="w-full rounded-lg bg-brand-dark text-white font-medium py-3 hover:bg-brand-charcoal transition">
+          <p id="gate-error" class="text-sm text-red-600 mb-3 min-h-[1.25rem]" role="alert" aria-live="polite"></p>
+          <button type="submit" id="gate-submit" class="w-full rounded-lg bg-brand-dark text-white font-medium py-3 hover:bg-brand-charcoal transition disabled:opacity-50 disabled:cursor-not-allowed">
             Entrar
           </button>
         </form>
@@ -102,7 +102,7 @@
             required
           >
             <option value="casamento">Casamento</option>
-            <option value="pre-wedding">Pré-Wedding</option>
+            <option value="pre-wedding">Ensaios</option>
             <option value="making-of">Making Of</option>
             <option value="eventos">Eventos</option>
           </select>
