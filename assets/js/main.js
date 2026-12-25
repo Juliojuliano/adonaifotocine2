@@ -62,7 +62,7 @@
   });
 
   /* ===================== Scroll-spy (nav ativo) ===================== */
-  const sections = ["topo", "sobre", "servicos", "portfolio", "depoimentos", "contato"]
+  const sections = ["topo", "sobre", "servicos", "pacotes", "portfolio", "depoimentos", "duvidas", "contato"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
   const navLinks = document.querySelectorAll(".nav-link");
@@ -102,35 +102,60 @@
   // estiver configurado, ou se a busca das fotos reais falhar por
   // qualquer motivo. O site nunca fica com a galeria vazia.
   const fallbackGalleryData = [
-    { id: 1, category: "casamento", seed: "adonai-wed-1", alt: "Noivos trocando alianças durante a cerimônia" },
-    { id: 2, category: "casamento", seed: "adonai-wed-2", alt: "Noiva sorrindo ao ser preparada para a cerimônia" },
-    { id: 3, category: "pre-wedding", seed: "adonai-pw-1", alt: "Casal em ensaio pré-wedding ao entardecer" },
-    { id: 4, category: "making-of", seed: "adonai-mk-1", alt: "Making of da noiva colocando o vestido" },
-    { id: 5, category: "casamento", seed: "adonai-wed-3", alt: "Festa de casamento com pista de dança iluminada" },
-    { id: 6, category: "making-of", seed: "adonai-vid-1", alt: "Still de filmagem cinematográfica do casamento" },
-    { id: 7, category: "pre-wedding", seed: "adonai-pw-2", alt: "Casal caminhando em ensaio ao ar livre" },
-    { id: 8, category: "making-of", seed: "adonai-mk-2", alt: "Making of dos detalhes da decoração" },
-    { id: 9, category: "casamento", seed: "adonai-wed-4", alt: "Buquê de flores da noiva em close" },
-    { id: 10, category: "making-of", seed: "adonai-vid-2", alt: "Still de filmagem com drone da recepção" },
-    { id: 11, category: "casamento", seed: "adonai-wed-5", alt: "Beijo do casal logo após a cerimônia" },
-    { id: 12, category: "pre-wedding", seed: "adonai-pw-3", alt: "Ensaio de noivado em estúdio" }
+    { id: "b03y9itjn81qvu8okjlg", category: "casamento", alt: "Noivos sorrindo, a noiva com buquê de rosas vermelhas" },
+    { id: "pg8ygobqeackgfqfq5ya", category: "casamento", alt: "Casal de noivos de mãos dadas em jardim" },
+    { id: "cywa2ncoc605wgfshlt0", category: "casamento", alt: "Casal se beijando e segurando a certidão de casamento" },
+    { id: "z76mutnob0ckeqxhp4xi", category: "casamento", alt: "Noivos mostrando as alianças para a câmera" },
+    { id: "twjlovtvbyrmedgnialc", category: "casamento", alt: "Casal abraçado ao ar livre, perto de flores" },
+    { id: "z6ck0dwrk85poooxkn6f", category: "pre-wedding", alt: "Casal se beijando em ensaio ao ar livre com as crianças" },
+    { id: "lchlyp8hr8ew715hoqtf", category: "pre-wedding", alt: "Noiva segurando buquê de rosas brancas" },
+    { id: "pifzydmkrb0i3cmaweto", category: "pre-wedding", alt: "Detalhe do buquê de rosas brancas da noiva" },
+    { id: "ejbdcmcglo4imou0f5zo", category: "making-of", alt: "Mãos segurando a caixinha com as alianças" },
+    { id: "hehddugfq3sjgnwmhx6p", category: "making-of", alt: "Mãos dos noivos mostrando as alianças" },
+    { id: "aoup543su2bivj9xsduf", category: "making-of", alt: "Noivo assinando o documento do casamento civil" },
+    { id: "rwgjt6h0bs3rach85m2x", category: "making-of", alt: "Noiva assinando o documento do casamento civil" }
   ].map((item) => ({
     ...item,
-    thumbUrl: `https://picsum.photos/seed/${item.seed}/700/700`,
-    fullUrl: `https://picsum.photos/seed/${item.seed}/1400/1400`
+    thumbUrl: cloudinaryUrl("f_auto,q_auto,c_fill,g_auto,w_700,h_700", item.id, "jpg"),
+    fullUrl: cloudinaryUrl("f_auto,q_auto,w_1600", item.id, "jpg")
   }));
 
   const categoryLabels = {
     casamento: "Casamento",
     "pre-wedding": "Pré-Wedding",
-    "making-of": "Making Of"
+    "making-of": "Making Of",
+    eventos: "Eventos"
   };
   const categoryLabel = (category) => categoryLabels[category] || category;
 
   // A categoria "video" foi unida a "Making Of". Eventos já publicados pelo
   // painel com a categoria antiga continuam aparecendo, agora em "Making Of".
-  function normalizeCategory(category) {
+  function normalizeCategory(category, eventName) {
+    const name = String(eventName || "").toLowerCase();
+    // Eventos religiosos/congressos não são making of de casamento.
+    if (/religios|congresso|igreja|culto/.test(name)) return "eventos";
+    // Ensaios publicados como making of completam o Pré-Wedding.
+    if (/ensaio/.test(name) && (category === "making-of" || category === "video")) return "pre-wedding";
     return category === "video" ? "making-of" : category;
+  }
+
+  // Curadoria da vitrine: casamento e pré-wedding abrem a grade;
+  // making of e eventos vêm depois, sem apagar nenhuma foto publicada.
+  const categoryPriority = { casamento: 0, "pre-wedding": 1, "making-of": 2, eventos: 3 };
+  function curateGallery(items) {
+    const seen = new Set();
+    return items
+      .filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      })
+      .map((item, index) => ({ item, index }))
+      .sort((a, b) =>
+        (categoryPriority[a.item.category] ?? 4) - (categoryPriority[b.item.category] ?? 4) ||
+        a.index - b.index
+      )
+      .map(({ item }) => item);
   }
 
   // encodeURI: o publicId pode conter espaços/acentos; as barras de pasta
@@ -238,7 +263,7 @@
 
       const items = [];
       (Array.isArray(data.events) ? data.events : []).forEach((event) => {
-        const category = normalizeCategory(event.category);
+        const category = normalizeCategory(event.category, event.eventName);
         (Array.isArray(event.photos) ? event.photos : []).forEach((photo) => {
           if (!photo || !photo.publicId) return;
           const format = photo.format || "jpg";
@@ -267,7 +292,7 @@
       // fica no console para quem for investigar.
       console.warn("[galeria] usando fotos de exemplo:", err);
     }
-    galleryData = items.length > 0 ? items : fallbackGalleryData;
+    galleryData = curateGallery(items.length > 0 ? items : fallbackGalleryData);
     renderGallery();
   }
   loadGallery();

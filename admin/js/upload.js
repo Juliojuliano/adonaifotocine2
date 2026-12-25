@@ -148,6 +148,7 @@
     casamento: "Casamento",
     "pre-wedding": "Pré-Wedding",
     "making-of": "Making Of",
+    eventos: "Eventos",
     video: "Making Of" // categoria antiga, unida a "Making Of"
   };
 

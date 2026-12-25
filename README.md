@@ -6,6 +6,7 @@ Landing page para estúdio de fotografia e filmagem de casamentos e eventos soci
 
 ```
 ├── index.html              # Página principal
+├── privacidade.html        # Política de Segurança e Privacidade (LGPD)
 ├── admin/
 │   ├── index.html          # Painel do fotógrafo (senha + upload de fotos)
 │   └── js/
@@ -63,12 +64,10 @@ Textos que precisam de revisão do dono do negócio antes de divulgar: as respos
 
 ### 2. Imagens
 
-As imagens são geradas dinamicamente via [Lorem Picsum](https://picsum.photos) (`https://picsum.photos/seed/...`) como placeholders reais e estáveis. Substitua pelas fotos reais do portfólio:
-
-- Hero, foto "Sobre" e imagem do Open Graph/Twitter: busque por `picsum.photos` em `index.html` (estão marcadas com `TODO(conteúdo)`).
+Hero, foto "Sobre", Open Graph/Twitter e o fallback da galeria usam fotos reais já publicadas pela Adonai no Cloudinary, com transformações `f_auto,q_auto` (WebP/AVIF quando o navegador suporta), dimensões explícitas e preload do hero. Para trocar, substitua os `publicId` do Cloudinary em `index.html` e no array `fallbackGalleryData` de `assets/js/main.js`.
 - Vídeo de destaque: preencha `SHOWREEL_YOUTUBE_ID` em `assets/js/site-config.js` com o ID de um vídeo do YouTube para a seção "Assista a um dos nossos filmes" aparecer (vazio = seção oculta).
 - Se passar a carregar imagens, scripts ou vídeos de outro domínio, libere-o na `Content-Security-Policy` em `vercel.json` — senão o navegador bloqueia.
-- Galeria do portfólio: assim que o painel do fotógrafo (seção 3 abaixo) estiver configurado, as fotos reais substituem automaticamente os placeholders. Enquanto isso não acontece (ou se preferir manter uma amostra fixa), edite o array `fallbackGalleryData` no início de `assets/js/main.js` — cada item tem `seed` (usado para montar a URL), `category` (`casamento`, `pre-wedding`, `making-of`, `video`) e `alt` (texto alternativo para acessibilidade).
+- Galeria do portfólio: assim que o painel do fotógrafo (seção 3 abaixo) estiver configurado, as fotos reais substituem automaticamente os placeholders. Enquanto isso não acontece (ou se preferir manter uma amostra fixa), edite o array `fallbackGalleryData` no início de `assets/js/main.js` — cada item tem `id` (publicId do Cloudinary), `category` (`casamento`, `pre-wedding`, `making-of`, `eventos`) e `alt` (texto alternativo para acessibilidade).
 
 ### 3. Painel do fotógrafo (upload de fotos dos eventos)
 
@@ -90,7 +89,7 @@ Passo a passo (Vercel — necessário para o `api/gallery.js` funcionar):
 
 6. No projeto do Vercel, crie um **Blob store** (Storage → Create Database → Blob) — isso já injeta a variável `BLOB_READ_WRITE_TOKEN` automaticamente no projeto.
 7. Em **Settings → Environment Variables**, adicione `ADMIN_PASSWORD_SHA256` com o **mesmo hash** usado no passo 5 (o servidor usa essa cópia para validar quem pode publicar; nunca deixe a senha em texto puro).
-8. Faça o deploy. Acesse `/admin/` (ou o link "Área do fotógrafo" no rodapé do site), informe a senha, preencha nome/data/categoria do evento e selecione as fotos.
+8. Faça o deploy. Acesse `/admin/` diretamente (o link não fica mais exposto no rodapé público), informe a senha, preencha nome/data/categoria do evento e selecione as fotos.
 
 O painel também lista as fotos já publicadas (seção "Fotos publicadas"), cada uma com um pequeno ícone de lixeira para remover a foto da galeria do site.
 
@@ -126,3 +125,15 @@ O front-end é estático, mas o painel do fotógrafo depende da função serverl
 Publicar em um host puramente estático (Netlify sem functions, GitHub Pages) ainda funciona para o site em si, mas o painel de upload não vai conseguir publicar fotos na galeria (a chamada a `/api/gallery` falha e o site cai no fallback estático).
 
 O deploy é automático: a cada push na **Production Branch** (`main`) do repositório conectado na Vercel (*Settings → Git*), um novo deploy de produção é gerado.
+
+
+## Atualização de 25/12/2026 — capricho, curadoria e segurança
+
+- Hero, Sobre e Open Graph/Twitter trocados de placeholders do Picsum para fotos reais de casamento da galeria publicada no Cloudinary, com preload/`fetchpriority`, `srcset` responsivo e textos alternativos fiéis às imagens.
+- Portfólio com curadoria de apresentação: casamentos e pré-wedding abrem a grade, ensaios completam o Pré-Wedding e eventos religiosos/congressos saem do Making Of para o filtro **Eventos** — sem apagar nenhuma foto publicada pelo painel. Fallback também usa fotos reais.
+- Nova seção **Pacotes sob medida** (Essencial, Completo e Premium) sem valores inventados — preços reais dependem do cliente e ficam sob consulta. Seção de filme/showreel continua pronta e oculta até `SHOWREEL_YOUTUBE_ID` ser preenchido.
+- Nova página **Política de Segurança e Privacidade** (`privacidade.html`), adequada à LGPD para o formulário que abre o WhatsApp sem enviar dados a servidor, com link no rodapé e junto ao formulário; incluída no `sitemap.xml`.
+- Segurança: link do painel removido do rodapé público, aviso da tela do admin reescrito sem expor fraqueza, cabeçalhos reforçados no `vercel.json` (HSTS, COOP, X-Frame-Options, CSP sem Picsum, `no-store`/`noindex` em `/admin/` e `/api/`) e `api/gallery.js` com validação de categoria/data/fotos, limites de tamanho/quantidade, comparação de senha em tempo constante e erros genéricos. A arquitetura de senha combinada foi mantida, conforme decisão do dono.
+- UX: Dúvidas e Pacotes no menu superior com scroll-spy, serviços do rodapé clicáveis e completos (inclui Álbuns & Produtos), lightbox acima do cabeçalho e ícone de alianças no cartão Pré-Wedding.
+
+Pendências que dependem do cliente: preços reais dos pacotes, vídeo/showreel real (`SHOWREEL_YOUTUBE_ID`), nome/foto oficial da equipe no Sobre, domínio próprio e e-mail profissional.
