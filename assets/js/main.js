@@ -116,7 +116,7 @@
     { id: "rwgjt6h0bs3rach85m2x", category: "making-of", alt: "Noiva assinando o documento do casamento civil" }
   ].map((item) => ({
     ...item,
-    thumbUrl: cloudinaryUrl("f_auto,q_auto,c_fill,g_auto,w_700,h_700", item.id, "jpg"),
+    thumbUrl: cloudinaryUrl("f_auto,q_auto,c_fill,g_auto,w_700,h_875", item.id, "jpg"),
     fullUrl: cloudinaryUrl("f_auto,q_auto,w_1600", item.id, "jpg")
   }));
 
@@ -245,7 +245,7 @@
     gallery.className = "grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4";
     gallery.innerHTML = visible.map((item, index) => {
       const alt = escapeHtml(item.alt);
-      return `<button type="button" class="gallery-item" data-index="${index}" aria-label="Ampliar foto: ${alt}"><img src="${escapeHtml(item.thumbUrl)}" alt="${alt}" loading="lazy" decoding="async" width="700" height="700"><span class="gallery-overlay"><span>${escapeHtml(categoryLabel(item.category))}</span></span></button>`;
+      return `<button type="button" class="gallery-item" data-index="${index}" aria-label="Ampliar foto: ${alt}"><img src="${escapeHtml(item.thumbUrl)}" alt="${alt}" loading="lazy" decoding="async" width="700" height="875"><span class="gallery-overlay"><span>${escapeHtml(categoryLabel(item.category))}</span></span></button>`;
     }).join("");
     gallery.querySelectorAll(".gallery-item").forEach((btn) => {
       btn.addEventListener("click", () => openLightbox(parseInt(btn.dataset.index, 10), btn));
@@ -298,7 +298,7 @@
             id: photo.publicId,
             category,
             alt: `${categoryLabel(category)} — ${event.eventName || "Adonai Fotocine"}`,
-            thumbUrl: cloudinaryUrl("f_auto,q_auto,c_fill,w_700,h_700", photo.publicId, format),
+            thumbUrl: cloudinaryUrl("f_auto,q_auto,c_fill,g_auto,w_700,h_875", photo.publicId, format),
             fullUrl: cloudinaryUrl("f_auto,q_auto,w_1600", photo.publicId, format)
           });
         });

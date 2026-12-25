@@ -144,3 +144,7 @@ Pendências que dependem do cliente: preços reais dos pacotes, vídeo/showreel 
 - O selo de tempo de experiência foi removido do site; o Sobre agora usa “Foto + filme — histórias contadas com sensibilidade”.
 - O portfólio abre em álbuns por categoria (Casamentos, Pré-Wedding, Making Of e Eventos), cada um com foto de capa, nome e quantidade de fotos. Ao clicar na capa, o cliente vê as fotos daquela categoria, pode voltar aos álbuns e ampliar qualquer foto no lightbox navegando dentro da categoria.
 - As capas otimizadas são servidas pelo Cloudinary (WebP/AVIF via `f_auto`) e vieram das fotos reais já publicadas na galeria Cloudinary da Adonai. O perfil público @adonaifotocine não expôs posts/curtidas sem login na verificação de 25/12/2026, então nenhuma métrica de engajamento foi inventada; a escolha foi visual/temática. Quando o cliente enviar os links dos posts de maior engajamento, as capas podem ser trocadas pelos arquivos originais.
+
+## Ajuste de enquadramento das miniaturas
+
+- Miniaturas do portfólio em 4:5 (700×875) com recorte inteligente do Cloudinary (`c_fill,g_auto`) e `object-position: center 25%` nas capas e na grade interna, para preservar rostos/cabeças. O lightbox continua mostrando a foto inteira.
