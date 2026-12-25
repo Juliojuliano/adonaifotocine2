@@ -634,7 +634,7 @@
         lines.push(`Data do evento: ${day}/${month}/${year}.`);
       }
       if (fields.city.value.trim()) lines.push(`Cidade: ${fields.city.value.trim()}.`);
-      if (fields.message.value.trim()) lines.push(fields.message.value.trim());
+      if (fields.message.value.trim()) lines.push(`Mensagem: ${fields.message.value.trim()}`);
 
       const url = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
       window.open(url, "_blank", "noopener,noreferrer");
